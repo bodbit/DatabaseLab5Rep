@@ -1,0 +1,37 @@
+services:
+  primary:
+    image: mysql:8.0
+    container_name: BKdb_primary
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      - "127.0.0.1:3307:3306"
+    volumes:
+      - ./conf/primary.cnf:/etc/mysql/conf.d/primary.cnf:ro
+      - ./db/init:/docker-entrypoint-initdb.d
+      - primary_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  replica:
+    image: mysql:8.0
+    container_name: BKdb_replica
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      - "127.0.0.1:3308:3306"
+    volumes:
+      - ./conf/replica.cnf:/etc/mysql/conf.d/replica.cnf:ro
+      - replica_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h localhost -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  primary_data:
+  replica_data:

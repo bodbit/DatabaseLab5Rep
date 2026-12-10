@@ -1,0 +1,7 @@
+[mysqld]
+server-id                  = 2
+relay-log                  = relay
+log-bin                    = binlog
+gtid_mode                  = ON
+enforce_gtid_consistency   = ON
+report_host                = replica
